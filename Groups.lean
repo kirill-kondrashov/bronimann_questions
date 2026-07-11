@@ -4,3 +4,7 @@ import Groups.VirtuallyEngelGroup
 import Groups.EngelGeodesicGrowth
 import Groups.StollPansu
 import Groups.BronnimannQuestion3
+import Groups.ExponentialGeodesicGrowth
+import Groups.GuptaFabrykowskiGroup
+import Groups.BronnimannQuestion1
+import Groups.GuptaFabrykowskiFibonacci

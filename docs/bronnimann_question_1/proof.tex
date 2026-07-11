@@ -1,0 +1,220 @@
+\documentclass[reqno]{amsart}
+\usepackage{amssymb, amsmath}
+\usepackage[left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\GF}{\mathrm{GF}}
+\newcommand{\geod}{\gamma}
+\DeclareMathOperator{\limsupop}{lim\,sup}
+
+\title{Br\"onnimann's Question~1: exponential geodesic growth\\ of the Gupta--Fabrykowski group}
+\author{Kirill Kondrashov}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+  Br\"onnimann (2016) asks whether the Gupta--Fabrykowski group $\GF$ has exponential geodesic
+  growth for some finite generating set. This is \emph{open}: her Schreier-graph method, which
+  yields exponential geodesic growth for the Grigorchuk groups, the Gupta--Sidki $p$-groups and
+  other branch groups, provably breaks down for $\GF$, and Bodart (2025) records $\GF$ as ``the
+  simplest open example''. This note lays out a route toward a \emph{positive} answer and
+  isolates the single deep input on which it rests. We prove in full the elementary bridge that an
+  exponential family of geodesics forces exponential geodesic growth, and we reduce Question~1 to
+  the construction of such a family for $\GF$ with respect to some finite generating set. A final
+  section records that the reduction has been machine-checked in Lean~4, with the deep input
+  quarantined as a single named axiom.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G$ be a group with finite generating set $S$ (closed under inverses). The \emph{geodesic
+growth function} $\geod_{G,S}(n)$ counts the words of length $n$ over $S$ that are geodesic, i.e.\
+of minimal length among all words representing the same element. Following
+Br\"onnimann~\cite{Bronnimann}, $(G,S)$ has \emph{exponential geodesic growth} when the growth
+rate
+\[
+  \omega(\geod_{G,S})=\limsupop_{n\to\infty}\ \geod_{G,S}(n)^{1/n}
+\]
+is $>1$, and \emph{subexponential geodesic growth} when $\omega=1$ (polynomial and intermediate
+geodesic growth are subexponential).
+
+\begin{question}[Br\"onnimann, 2016, Appendix~A]
+Does the Gupta--Fabrykowski group have exponential geodesic growth for some generating set?
+\end{question}
+
+The Gupta--Fabrykowski group $\GF=\langle a,b\rangle$ is the self-similar group acting on the
+ternary rooted tree $T_3$, where $a$ is the rooted automorphism of order $3$ cycling the three
+subtrees at the root and $b$ is the directed automorphism given by the wreath recursion
+$b=(a,1,b)$~\cite{FabGupta,Bronnimann}. It is a branch group of \emph{intermediate word growth}
+(Fabrykowski--Gupta; Bartholdi--Pochon~\cite{BartholdiPochon}), so its geodesic growth is
+automatically super-polynomial, since geodesic growth dominates word growth.
+
+Br\"onnimann~\cite{Bronnimann} proves that many branch groups of intermediate word growth---the
+Grigorchuk groups, the Gupta--Sidki $p$-groups, the Square group, and the groups $G_\omega$---have
+\emph{exponential} geodesic growth with respect to their standard generating sets, by exhibiting
+in their level-$n$ Schreier graphs an exponentially growing family of geodesics. This uniform
+method \emph{fails} for $\GF$: its level-$n$ Schreier graphs embed as subgraphs of the Cayley
+graph of $C_3*C_3=\langle a,b\mid a^3=b^3=1\rangle$ with the standard generators, in which
+geodesics are \emph{unique}, so the Schreier graphs carry only polynomially many geodesics. Hence
+$\GF$ is the one branch group in her study whose geodesic-growth type she leaves undetermined.
+Bodart~\cite[\S5]{Bodart} reiterates the question, calling $\GF$ ``the simplest open example'' for
+whether a group can have intermediate geodesic growth together with intermediate word growth
+(Grigorchuk's Problem~13~\cite{Grigorchuk}); an answer ``in either direction would require new
+insight on these groups''.
+
+The purpose of this note is to fix a \emph{target}---a positive answer, i.e.\ exponential geodesic
+growth---and to organise the argument so that all of the difficulty is concentrated in one clearly
+stated combinatorial input. We prove the elementary bridge in full and isolate the deep input.
+
+\section{Definitions}
+\label{sec:defs}
+
+\begin{definition}[Geodesic growth]
+A word $w\in S^\ast$ is \emph{geodesic} if no shorter word over $S$ represents the same element of
+$G$. The \emph{geodesic growth function} is
+$\geod_{G,S}(n)=\#\{\,w\in S^{n}: w\text{ is geodesic}\,\}$.
+\end{definition}
+
+\begin{definition}[Exponential geodesic growth]
+$(G,S)$ has \emph{exponential geodesic growth} if there are a base $b>1$ and an integer $k\ge1$
+with $b^{\,n}\le\geod_{G,S}(k\,n)$ for all large $n$. Equivalently
+$\omega(\geod_{G,S})=\limsupop_n\geod_{G,S}(n)^{1/n}>1$; the linear rescaling $n\mapsto k\,n$
+makes the two forms equivalent and absorbs a change of generating set.
+\end{definition}
+
+\section{The bridge: an exponential family of geodesics}
+\label{sec:bridge}
+
+The engine behind Br\"onnimann's method is the following elementary principle, which we state
+abstractly and prove in full. It is the Question~1 analogue of the linear-recurrence analysis used
+for Question~3.
+
+\begin{definition}[Exponential family of geodesics]
+\label{def:family}
+$(G,S)$ admits an \emph{exponential family of geodesics} if there are a base $b>1$ and an integer
+$k\ge1$ such that, for all large $n$, there is an injection
+\[
+  \iota_n\colon I_n\hookrightarrow\{\,w\in S^{k n}: w\text{ geodesic}\,\},
+  \qquad \#I_n\ge b^{\,n},
+\]
+from an index set $I_n$ of size at least $b^{\,n}$ into the geodesics of length exactly $k\,n$.
+\end{definition}
+
+In practice such a family arises from a \emph{free sub-language of geodesics}: two (or more)
+geodesic blocks $u_0,u_1\in S^{m}$ of equal length such that every concatenation
+$u_{\varepsilon_1}\cdots u_{\varepsilon_n}$ ($\varepsilon\in\{0,1\}^n$) is again geodesic and the
+$2^n$ concatenations are pairwise distinct; then $b=2$, $k=m$, and $I_n=\{0,1\}^n$.
+
+\begin{lemma}[Bridge]
+\label{lem:bridge}
+If $(G,S)$ admits an exponential family of geodesics with parameters $(b,k)$, then
+$b^{\,n}\le\geod_{G,S}(k\,n)$ for all large $n$; in particular $(G,S)$ has exponential geodesic
+growth.
+\end{lemma}
+
+\begin{proof}
+Fix a large $n$ and the injection $\iota_n\colon I_n\hookrightarrow\{w\in S^{kn}:w\text{
+geodesic}\}$ of Definition~\ref{def:family}. The codomain is a finite set of cardinality
+$\geod_{G,S}(k\,n)$ (there are finitely many words of length $k\,n$ over the finite alphabet $S$).
+An injection into a finite set cannot increase cardinality, so
+$b^{\,n}\le\#I_n\le\geod_{G,S}(k\,n)$. As this holds for all large $n$ and $b>1$, the growth rate
+satisfies $\omega(\geod_{G,S})\ge b>1$.
+\end{proof}
+
+\section{Reduction of Question~1}
+\label{sec:reduction}
+
+\begin{theorem}
+\label{thm:reduction}
+If the Gupta--Fabrykowski group $\GF$ admits an exponential family of geodesics with respect to
+some finite generating set $S$, then $(\GF,S)$ has exponential geodesic growth; consequently
+Br\"onnimann's Question~1 has a positive answer.
+\end{theorem}
+
+\begin{proof}
+Immediate from Lemma~\ref{lem:bridge}.
+\end{proof}
+
+Thus a positive answer reduces to a single construction.
+
+\begin{quote}
+\textbf{Open task.} Construct an exponential family of geodesics for $\GF$ with respect to some
+finite generating set---either the standard set $S=\{a,a^{2},b,b^{2}\}$, via a refined analysis of
+the $\GF$ Schreier graphs (where Br\"onnimann's uniform method does not apply), or some other
+finite generating set (the question only asks for \emph{some} generating set).
+\end{quote}
+
+\begin{remark}[What makes $\GF$ resistant]
+For the branch groups where Br\"onnimann's method succeeds, the level-$n$ Schreier graph already
+contains an embedded binary-tree-like family of geodesics. For $\GF$ with the standard generators,
+the Schreier graphs sit inside $\mathrm{Cay}(C_3*C_3,\{a,b\})$, whose geodesics are unique, so the
+exponential family---if it exists---must come either from the full Cayley geometry of $\GF$ (not
+just the Schreier quotient) or from a cleverly chosen alternative generating set. The lower bound
+on the largest geodesic equivalence class, rather than the sphere size, is the relevant quantity:
+$\geod/\gamma$ is exponential iff geodesic growth is exponential.
+\end{remark}
+
+\section{Formalization in Lean}
+\label{sec:lean}
+
+The reduction of this note has been formalized in Lean~4 with \texttt{mathlib}, following the
+layout of the Question~3 development. Fully kernel-checked from the base axioms
+($\mathtt{propext}$, $\mathtt{Quot.sound}$, $\mathtt{Classical.choice}$) are: the bridge
+Lemma~\ref{lem:bridge} (\texttt{PresentedGroup.hasExponentialGeodesicGrowth\_of\_family}), the
+reduction of Question~1 to a witness (\texttt{BronnimannQuestion1.positive\_answer\_of\_witness}),
+and the assembly of the target statement
+(\texttt{BronnimannQuestion1.positive\_answer}) from the witness. The single deep input---the
+existence of an exponential family of geodesics for $\GF$
+(Definition~\ref{def:family}, the ``open task'' above)---is recorded as one named axiom,
+\texttt{GuptaFabrykowski.standardGeodesicFamily}, isolating exactly the content of Question~1.
+A secondary formalization task is to replace the current \texttt{opaque} placeholder for the
+relator set of $\GF$ by the explicit self-similar/branch construction.
+
+\medskip
+\noindent Source, build instructions, and the full axiom report:
+\url{https://github.com/kirill-kondrashov/bronimann_questions} (see the repository
+\texttt{README}).
+
+\begin{thebibliography}{9}
+
+\bibitem{Bronnimann}
+J.~M. Br\"onnimann, \textit{Geodesic Growth of Groups}, PhD thesis, Universit\'e de Neuch\^atel,
+2016.
+
+\bibitem{Bodart}
+C.~Bodart, \textit{Intermediate geodesic growth in virtually nilpotent groups},
+arXiv:2306.10381; Groups Geom. Dyn., 2025.
+
+\bibitem{FabGupta}
+J.~Fabrykowski and N.~Gupta, \textit{On groups with sub-exponential growth functions}, J.~Indian
+Math. Soc. \textbf{49} (1985), 249--256.
+
+\bibitem{BartholdiPochon}
+L.~Bartholdi and F.~Pochon, \textit{On growth and torsion of groups}, Groups Geom. Dyn.
+\textbf{3} (2009), 525--539.
+
+\bibitem{Grigorchuk}
+R.~I. Grigorchuk, \textit{Milnor's problem on the growth of groups and its consequences}, in
+\textit{Frontiers in Complex Dynamics}, Princeton Univ. Press, 2014, pp.~705--773.
+
+\end{thebibliography}
+
+\end{document}

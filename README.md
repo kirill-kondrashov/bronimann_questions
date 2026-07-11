@@ -14,6 +14,11 @@ A standalone mathematical note on the question and its resolution (independent o
 development) is available as
 [PDF](docs/bronnimann_question_3/proof.pdf) / [source](docs/bronnimann_question_3/proof.tex).
 
+> **Also in this repository: Brönnimann Question 1 (work in progress).** A parallel layout targets
+> a positive answer to Question 1 — *does the Gupta–Fabrykowski group have exponential geodesic
+> growth for some generating set?* — which is **open**. See
+> [Brönnimann Question 1 (in progress)](#brönnimann-question-1-in-progress) below.
+
 ## At a glance
 
 - Main entrypoint: [`Groups/BronnimannQuestion3.lean`](./Groups/BronnimannQuestion3.lean)
@@ -23,14 +28,19 @@ development) is available as
   - `BronnimannQuestion3.positive_answer` — the unconditional-shape Question 3 theorem,
     instantiated with Bodart's virtually Engel group.
 - Supporting modules:
-  - `Groups.GeodesicGrowth` — generic definitions of solvable word problem and
-    rational / irrational geodesic growth;
+  - `Groups.GeodesicGrowth` — generic definitions of solvable word problem,
+    rational / irrational geodesic growth, and exponential geodesic growth;
   - `Groups.LinearRecurrenceGrowth` — coarse growth equivalence and the
     linear-recurrence / polynomial-bound analysis;
   - `Groups.VirtuallyEngelGroup` — Bodart's virtually Engel presentation, its computable
     coordinate model, and the growth estimate;
   - `Groups.EngelGeodesicGrowth`, `Groups.StollPansu` — geodesic-growth groundwork and the
     Stoll/Pansu-type nilpotent-geometry inputs.
+- Question 1 modules (in progress):
+  - `Groups.ExponentialGeodesicGrowth` — the provable bridge (an exponential family of geodesics
+    forces exponential geodesic growth);
+  - `Groups.GuptaFabrykowskiGroup` — the Gupta–Fabrykowski witness and the single deep axiom;
+  - `Groups.BronnimannQuestion1` — the Question 1 target statement and packaging theorem.
 
 ## Toolchain and dependencies
 
@@ -176,10 +186,117 @@ Temporarily allowed non-base axioms (must be proved later):
 - Lean.trustCompiler
 - VirtuallyEngel.theorem_4_upper
 - VirtuallyEngel.theorem_4_lower
+✅ The proof of 'BronnimannQuestion1.positive_answer_of_witness' is free of 'sorry' and uses only base axioms.
+Axioms used:
+- propext
+- Quot.sound
+- Classical.choice
+🟡 The proof of 'BronnimannQuestion1.positive_answer' is free of 'sorry' but relies on temporary allowed axiom debt.
+Axioms used:
+- propext
+- Quot.sound
+- Classical.choice
+- GuptaFabrykowski.standardGeodesicFamily
+Temporarily allowed non-base axioms (must be proved later):
+- GuptaFabrykowski.standardGeodesicFamily
+🟡 The proof of 'GuptaFabrykowski.positive_answer'' is free of 'sorry' but relies on temporary allowed axiom debt.
+Axioms used:
+- propext
+- Quot.sound
+- Classical.choice
+- GuptaFabrykowski.fibFamilyMinimal
+Temporarily allowed non-base axioms (must be proved later):
+- GuptaFabrykowski.fibFamilyMinimal
 ✅ All checked items are free of 'sorry'. Temporary axiom debt (Theorem 4 upper/lower bounds) is explicitly allowed.
 ```
 
 </details>
+
+## Brönnimann Question 1 (in progress)
+
+> **Question 1 (Brönnimann, 2016).** Does the Gupta–Fabrykowski group have exponential geodesic
+> growth for some generating set?
+
+Unlike Question 3, **Question 1 is open**. Brönnimann established exponential geodesic growth for
+the Grigorchuk groups, the Gupta–Sidki `p`-groups and other branch groups via a Schreier-graph
+argument, but that method provably fails for the Gupta–Fabrykowski group `GF`; Bodart (2025)
+singles `GF` out as "the simplest open example". This part of the repository lays out the
+formalization *targeting a positive answer* (exponential geodesic growth), mirroring the
+Question 3 development: the deep, open input is quarantined as a single named axiom, and
+everything else is a genuine theorem.
+
+A standalone note is available as
+[source](docs/bronnimann_question_1/proof.tex) (build with `make question1-report`).
+
+**Target statement.** [`Groups/BronnimannQuestion1.lean`](./Groups/BronnimannQuestion1.lean)
+
+```
+BronnimannQuestion1.PositiveAnswer :=
+  ∃ (β : Type) (_ : Fintype β) (letterValue : β → GuptaFabrykowski.Group),
+    HasExponentialGeodesicGrowth GuptaFabrykowski.relators letterValue
+```
+
+The group is fixed (it is `GF`); the existential ranges over the finite generating set, matching
+"for some generating set".
+
+- `BronnimannQuestion1.positive_answer_of_witness` — fully local packaging theorem: any finite
+  generating set of `GF` with exponential geodesic growth yields a positive answer. Depends only
+  on the core axioms.
+- `BronnimannQuestion1.positive_answer` — the target theorem, instantiated with the standard
+  generating set `S = {a, a², b, b²}`. Its only non-core dependency is the single deep axiom
+  `GuptaFabrykowski.standardGeodesicFamily`.
+
+**The provable bridge.** [`Groups/ExponentialGeodesicGrowth.lean`](./Groups/ExponentialGeodesicGrowth.lean)
+proves, from the definitions and using only the base axioms, that an *exponential family of
+geodesics* forces exponential geodesic growth
+(`PresentedGroup.hasExponentialGeodesicGrowth_of_family`): if for all large `n` there is an
+injection from a `⌈bⁿ⌉`-element index set (`b > 1`) into the geodesics of length `k · n`, then the
+geodesic-counting function satisfies `bⁿ ≤ γ(k · n)`. This is the Question 1 analogue of the
+linear-recurrence analysis carried by `Groups.LinearRecurrenceGrowth` for Question 3.
+
+**The witness and the deep axiom.** [`Groups/GuptaFabrykowskiGroup.lean`](./Groups/GuptaFabrykowskiGroup.lean)
+sets up `GF = ⟨a, b⟩` (rooted `3`-cycle `a`, directed `b = (a, 1, b)`) with the standard alphabet
+`S = {a, a², b, b²}`, and records the deep open input as
+
+```
+axiom GuptaFabrykowski.standardGeodesicFamily :
+    PresentedGroup.HasExponentialGeodesicFamily relators letterValue
+```
+
+This is the single precisely-scoped statement carrying the mathematical difficulty of Question 1,
+directly analogous to Bodart's `theorem_4_upper/lower`. `GuptaFabrykowski.hasExponentialGeodesicGrowth`
+then follows as a theorem via the bridge above.
+
+**A sharper reduction: the enriched-generator Fibonacci family.**
+[`Groups/GuptaFabrykowskiFibonacci.lean`](./Groups/GuptaFabrykowskiFibonacci.lean) replaces the
+*existence* axiom above by an **explicit** family, shrinking the open content to one concrete
+word-length inequality. Work with the enriched symmetric generating set
+`S' = {t, t⁻¹, z, z⁻¹, x, x⁻¹}`, where `t = a`, `z = b`, `x = a b = t z`, and consider the words
+`wₙ = (t z⁻¹)ⁿ`. Because `b³ = 1` (a *provable* relator here, since `GF`'s order-`3` generators
+are recorded explicitly), `z⁻¹ = z²`, so `t z⁻¹ = t z² = (t z) z = x z`: each length-`2` block
+`[t, z⁻¹]` represents the same element as `[x, z]`. Choosing per block between the two spellings
+gives `2ⁿ` distinct words of length `2 n`, all equal to `wₙ`.
+
+- **Proved unconditionally** (`GuptaFabrykowski.geodesicGrowth_ge`): from the group axioms and
+  `b³ = 1`, there is an injection `(Fin n → Bool) ↪ {length-2n words evaluating to (t z⁻¹)ⁿ}`, so
+  once these words are geodesic, `2ⁿ ≤ γ(2 n)`.
+- **The single deep axiom** `GuptaFabrykowski.fibFamilyMinimal`: `d_{S'}((t z⁻¹)ⁿ) ≥ 2 n`, i.e.
+  no word over `S'` shorter than `2 n` represents `wₙ`. This lone inequality is the entire
+  remaining open kernel of Question 1 (the branch relators never shorten `(t z⁻¹)ⁿ`; `GF` is
+  amenable, so the usual quasimorphism lower bounds do not apply).
+- `GuptaFabrykowski.positive_answer'` assembles these into a second positive answer to
+  Question 1, this time via `S'`, depending only on `fibFamilyMinimal`.
+
+**Remaining formalization work (axiom debt to discharge).**
+
+1. **Pin down `GF`.** `GuptaFabrykowski.relators` is currently `{a³, b³} ∪ deepRelators`, where
+   `GuptaFabrykowski.deepRelators` is an `opaque` placeholder for the (recursively defined,
+   infinite) branch relators — the kernel of the self-similar representation
+   `FreeGroup {a, b} → Aut(T₃)` with the order-`3` relators factored out. Replace it by the
+   explicit self-similar/branch construction. No statement below depends on its internal form.
+2. **Discharge `standardGeodesicFamily`** (standard generating set) **and/or `fibFamilyMinimal`**
+   (enriched set `S'`). The latter is now a single sharp inequality `d_{S'}((t z⁻¹)ⁿ) ≥ 2 n`;
+   proving it resolves Question 1 affirmatively, since the exponential count is already a theorem.
 
 ## References
 

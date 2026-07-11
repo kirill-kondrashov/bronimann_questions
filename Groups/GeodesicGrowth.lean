@@ -49,6 +49,19 @@ def HasPolynomialGeodesicGrowth {α : Type u} {β : Type v} [Fintype β]
     (rels : Set (FreeGroup α)) (letterValue : β → PresentedGroup rels) : Prop :=
   ∃ C d : ℕ, ∀ n, geodesicGrowth rels letterValue n ≤ C * (n + 1) ^ d
 
+/-- A coarse exponential lower bound for geodesic growth: there is a base `b > 1` and a linear
+rescaling of the length such that the number of geodesics of length `k * n` is at least `b ^ n`
+for all large `n`. Equivalently, the geodesic growth rate
+
+  `limsup_n geodesicGrowth(n) ^ (1 / n)`
+
+is strictly greater than `1`. This is Brönnimann's notion of *exponential geodesic growth*
+(`γ(G, X) > 1`); the rescaling factor `k` absorbs the change of generating set. -/
+def HasExponentialGeodesicGrowth {α : Type u} {β : Type v} [Fintype β]
+    (rels : Set (FreeGroup α)) (letterValue : β → PresentedGroup rels) : Prop :=
+  ∃ (b : ℝ) (k : ℕ), 1 < b ∧ 0 < k ∧
+    ∀ᶠ n : ℕ in Filter.atTop, (b : ℝ) ^ n ≤ (geodesicGrowth rels letterValue (k * n) : ℝ)
+
 /-- An integer sequence satisfies an eventual linear recurrence with constant coefficients. -/
 def SatisfiesLinearRecurrence (f : ℕ → ℤ) : Prop :=
   ∃ d : ℕ, 0 < d ∧ ∃ coeffs : Fin d → ℤ, ∀ᶠ n : ℕ in Filter.atTop,

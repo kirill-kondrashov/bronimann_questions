@@ -12,6 +12,9 @@ private def dotted (s : String) : Name :=
 def checkedTheorems : List Name :=
   [ dotted "BronnimannQuestion3.positive_answer_of_witness"
   , dotted "BronnimannQuestion3.positive_answer"
+  , dotted "BronnimannQuestion1.positive_answer_of_witness"
+  , dotted "BronnimannQuestion1.positive_answer"
+  , dotted "GuptaFabrykowski.positive_answer'"
   ]
 
 def checkedModules : List String := []
@@ -23,6 +26,8 @@ entire proof corpus before `main` starts.
 -/
 def checkedImports : Array Import :=
   #[ { module := dotted "Groups.BronnimannQuestion3" }
+   , { module := dotted "Groups.BronnimannQuestion1" }
+   , { module := dotted "Groups.GuptaFabrykowskiFibonacci" }
    ]
 
 def baseAxioms : Array Name :=
@@ -31,6 +36,8 @@ def baseAxioms : Array Name :=
 def temporaryAllowedAxioms : Array Name :=
   #[ dotted "VirtuallyEngel.theorem_4_upper"
    , dotted "VirtuallyEngel.theorem_4_lower"
+   , dotted "GuptaFabrykowski.standardGeodesicFamily"
+   , dotted "GuptaFabrykowski.fibFamilyMinimal"
    , ``Lean.ofReduceBool
    , ``Lean.trustCompiler
    ]

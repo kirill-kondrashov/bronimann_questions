@@ -6,6 +6,9 @@ BIN=".lake/build/bin/check_axioms"
 THEOREMS=(
   "BronnimannQuestion3.positive_answer_of_witness"
   "BronnimannQuestion3.positive_answer"
+  "BronnimannQuestion1.positive_answer_of_witness"
+  "BronnimannQuestion1.positive_answer"
+  "GuptaFabrykowski.positive_answer'"
 )
 
 run_decl() {
